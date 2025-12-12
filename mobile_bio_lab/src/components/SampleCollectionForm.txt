@@ -1,0 +1,212 @@
+import React, { useEffect, useState } from 'react'
+import { biologicalDetailsForm } from '../generator/BiologicalDetails'
+import axios from 'axios';
+
+type BioDetails = Record<string, string>;
+
+const SampleCollectionForm = () => {
+
+    const [userId, setUserId] = useState<number | null>(null);
+    const getIntitialBioDetails = (): BioDetails => {
+        return biologicalDetailsForm.reduce((acc, field) => {
+            acc[field.id] = '';
+            return acc;
+        }, {} as BioDetails);
+    }
+
+
+    const [bioDetails, setBioDetails] = useState<BioDetails>(getIntitialBioDetails())
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setBioDetails(prev => ({ ...prev, [e.target.name]: e.target.value }));
+        console.log(bioDetails);
+    }
+
+    const handleSubmit = async () => {
+        console.log("submitted bio details before post requesst:", bioDetails);
+        try {
+            const token = localStorage.getItem("token");
+            // const response = await axios.get("http://localhost:3000/samplecollection/dashboard", {
+            //     headers: {
+            //         "Authorization": `Bearer ${token}`
+            //     }
+            // });
+
+            // console.log("response of verify token", response);
+
+            // if (response.status !== 201) {
+            //     console.log("inside of dahsboard, error in token", response, token);
+            //     return;
+            // }
+
+            const res = await axios.post("http://localhost:3000/samplecollection/add", { bioDetails, userId }, {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+            console.log('inside handleSubmit of sameple collection', res);
+        }
+        catch (err) {
+            console.log(err);
+        }
+
+        setBioDetails(getIntitialBioDetails());
+    }
+
+    const fetchUserId = async () => {
+        const token = localStorage.getItem("token");
+        try {
+            const response = await axios.get("http://localhost:3000/auth/dashboard", {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+            console.log("response of verify token", response);
+            if (response.status !== 201) {
+                console.log("inside of dahsboard, error in token", response, token);
+                return;
+            }
+            setUserId(response.data.user.id);
+            console.log("logged in user id is: ", userId);
+        } catch (err) {
+            console.log(err);
+        }
+    }
+
+    useEffect(() => {
+        fetchUserId();
+    });
+
+
+    return (
+        <div className='w-full min-h-full p-5 text-white bio-details-form'>
+            <div className='w-[80%] mx-auto'>
+                <h1 className='text-3xl text-center text-purple-800 my-5'>Sample Collection - Enter Biological Details</h1>
+
+                <div className='w-[50%] mx-auto'>
+                    {
+                        biologicalDetailsForm.map((item, index) => (
+                            <div className='w-full' key={index}>
+                                <label htmlFor={item.id} className='block text-2xl my-1 text-purple-800'>{item.label}</label>
+                                <input type={item.type} placeholder={item.placeholder} className='block w-full border border-purple-900 pl-3 h-10 rounded-2xl text-xl' name={item.id} onChange={handleChange} required value={bioDetails[item.id] || ''} />
+                            </div>
+                        ))
+                    }
+
+                    <button className='w-full h-10 rounded-2xl bg-purple-900 my-5' onClick={handleSubmit}> Submit </button>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+export default SampleCollectionForm
+
+==========================================
+
+working code 
+
+
+import React, { useEffect, useState } from 'react'
+import { biologicalDetailsForm } from '../generator/BiologicalDetails'
+import axios from 'axios';
+
+type BioDetails = Record<string, string>;
+
+const SampleCollectionForm = () => {
+
+    const [userId, setUserId] = useState<number | null>(null);
+    const getIntitialBioDetails = (): BioDetails => {
+        return biologicalDetailsForm.reduce((acc, field) => {
+            acc[field.id] = '';
+            return acc;
+        }, {} as BioDetails);
+    }
+
+
+    const [bioDetails, setBioDetails] = useState<BioDetails>(getIntitialBioDetails())
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setBioDetails(prev => ({ ...prev, [e.target.name]: e.target.value }));
+        console.log(bioDetails);
+    }
+
+    const handleSubmit = async () => {
+        console.log("submitted bio details before post requesst:", bioDetails);
+        try {
+            const token = localStorage.getItem("token");
+            // const response = await axios.get("http://localhost:3000/samplecollection/dashboard", {
+            //     headers: {
+            //         "Authorization": `Bearer ${token}`
+            //     }
+            // });
+
+            // console.log("response of verify token", response);
+
+            // if (response.status !== 201) {
+            //     console.log("inside of dahsboard, error in token", response, token);
+            //     return;
+            // }
+
+            const res = await axios.post("http://localhost:3000/samplecollection/add", { bioDetails, userId }, {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+            console.log('inside handleSubmit of sameple collection', res);
+        }
+        catch (err) {
+            console.log(err);
+        }
+
+        setBioDetails(getIntitialBioDetails());
+    }
+
+    const fetchUserId = async () => {
+        const token = localStorage.getItem("token");
+        try {
+            const response = await axios.get("http://localhost:3000/auth/dashboard", {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+            console.log("response of verify token", response);
+            if (response.status !== 201) {
+                console.log("inside of dahsboard, error in token", response, token);
+                return;
+            }
+            setUserId(response.data.user.id);
+            console.log("logged in user id is: ", userId);
+        } catch (err) {
+            console.log(err);
+        }
+    }
+
+    useEffect(() => {
+        fetchUserId();
+    });
+
+
+    return (
+        <div className='w-full min-h-full p-5 text-white bio-details-form'>
+            <div className='w-[80%] mx-auto'>
+                <h1 className='text-3xl text-center text-purple-800 my-5'>Sample Collection - Enter Biological Details</h1>
+
+                <div className='w-[50%] mx-auto'>
+                    {
+                        biologicalDetailsForm.map((item, index) => (
+                            <div className='w-full' key={index}>
+                                <label htmlFor={item.id} className='block text-2xl my-1 text-purple-800'>{item.label}</label>
+                                <input type={item.type} placeholder={item.placeholder} className='block w-full border border-purple-900 pl-3 h-10 rounded-2xl text-xl' name={item.id} onChange={handleChange} required value={bioDetails[item.id] || ''} />
+                            </div>
+                        ))
+                    }
+
+                    <button className='w-full h-10 rounded-2xl bg-purple-900 my-5' onClick={handleSubmit}> Submit </button>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+export default SampleCollectionForm

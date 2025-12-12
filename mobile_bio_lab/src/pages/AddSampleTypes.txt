@@ -1,0 +1,89 @@
+/*************  ✨ Windsurf Command ⭐  *************/
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+
+const AddSampleTypes = () => {
+    const [sampleTypes, setSampleTypes] = useState<string[]>([]);
+    const [newType, setNewType] = useState<string>('');
+    const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<string | null>(null);
+
+    const fetchSampleTypes = async () => {
+        setLoading(true);
+        try {
+            const res = await axios.get('http://localhost:3000/admin/sampletypes', {
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+            });
+            setSampleTypes(res.data);
+        } catch (err) {
+            console.error(err);
+            setError('Failed to fetch sample types');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchSampleTypes();
+    }, []);
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        try {
+            const res = await axios.post('http://localhost:3000/admin/sampletypes', { newType },
+                { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
+            );
+            setSampleTypes(prev => [...prev, newType]);
+            setNewType('');
+        } catch (err) {
+            console.error(err);
+            setError('Failed to add sample type');
+        }
+    };
+
+    const handleDelete = async (type: string) => {
+        try {
+            const res = await axios.delete(`http://localhost:3000/admin/sampletypes/${type}`);
+            setSampleTypes(prev => prev.filter(t => t !== type));
+        } catch (err) {
+            console.error(err);
+            setError('Failed to delete sample type');
+        }
+    };
+
+    return (
+        <div className="max-w-md p-4 bg-white rounded shadow-md mx-auto">
+            <h2 className="text-xl font-bold mb-4">Add Sample Type</h2>
+            <form onSubmit={handleSubmit}>
+                <label className="block text-gray-700 text-sm font-bold mb-2">
+                    Sample Type
+                    <input
+                        className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        type="text"
+                        value={newType}
+                        onChange={(e) => setNewType(e.target.value)}
+                    />
+                </label>
+                <button className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                    Add Sample Type
+                </button>
+                {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+            </form>
+            {sampleTypes.length > 0 && (
+                <div className="mt-4">
+                    <h3 className="text-xl font-bold mb-4">Available Sample Types</h3>
+                    <select className="w-full p-2 border mb-2 rounded">
+                        {sampleTypes.map(type => (
+                            <option value={type} key={type}>{type}</option>
+                        ))}
+                    </select>
+                    <button className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded mt-2" onClick={() => handleDelete(newType)}>
+                        Delete Sample Type
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default AddSampleTypes;
